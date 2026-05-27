@@ -1,0 +1,1131 @@
+import React, { useState } from 'react';
+
+const CustomStyles = () => (
+  <style dangerouslySetInnerHTML={{__html: `
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #050505;
+      color: #F5F5F7;
+      overflow-x: hidden;
+    }
+
+    /* Custom high-contrast premium text shadows and outlines requested by the user */
+    .premium-text-shadow {
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.95), 0 2px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .premium-text-outline {
+      text-shadow: 
+        -1px -1px 0 rgba(0, 0, 0, 0.9),  
+         1px -1px 0 rgba(0, 0, 0, 0.9),
+        -1px  1px 0 rgba(0, 0, 0, 0.9),
+         1px  1px 0 rgba(0, 0, 0, 0.9),
+         0px 8px 24px rgba(0, 0, 0, 0.95),
+         0px 2px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Custom premium micro-interactions */
+    @keyframes subtleGlow {
+      0%, 100% { opacity: 0.15; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(1.05); }
+    }
+
+    @keyframes textGradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .animate-marquee {
+      animation: marquee 35s linear infinite;
+    }
+
+    .animate-glow-slow {
+      animation: subtleGlow 8s ease-in-out infinite;
+    }
+
+    .gradient-silver {
+      background: linear-gradient(135deg, #FFFFFF 0%, #A3A3A3 50%, #E5E5E5 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: textGradientShift 6s ease infinite;
+    }
+
+    .border-gradient {
+      border-image: linear-gradient(to right, #262626, #404040, #262626) 1;
+    }
+
+    /* Custom premium scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090909;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262626;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #404040;
+    }
+
+    /* Smooth transition utilities */
+    .transition-luxury {
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .glass-panel {
+      background: rgba(18, 18, 18, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .glass-panel-hover:hover {
+      background: rgba(255, 255, 255, 0.02);
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+  `}} />
+);
+
+const Icons = {
+  GrowthArrow: () => (
+    <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.281m5.94 2.28l-2.28 5.941" />
+    </svg>
+  ),
+  Ads: () => (
+    <svg className="w-6 h-6 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-.778.099-1.533.284-2.253" />
+    </svg>
+  ),
+  Creative: () => (
+    <svg className="w-6 h-6 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9.53 16.122l9.37-9.37a2.121 2.121 0 113 3l-9.37 9.37a4.5 4.5 0 01-1.697 1.097l-4.5 1.586 1.586-4.5a4.5 4.5 0 011.097-1.697l9.37-9.37z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 17h6" />
+    </svg>
+  ),
+  UGC: () => (
+    <svg className="w-6 h-6 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
+    </svg>
+  ),
+  Retention: () => (
+    <svg className="w-6 h-6 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+    </svg>
+  ),
+  Optimization: () => (
+    <svg className="w-6 h-6 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+    </svg>
+  ),
+  Scale: () => (
+    <svg className="w-6 h-6 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5M3.75 12h16.5m0 0L16.5 7.5m3.75 4.5L16.5 16.5" />
+    </svg>
+  ),
+  ArrowRight: ({ className = "w-5 h-5" }) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+    </svg>
+  ),
+  Check: () => (
+    <svg className="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+    </svg>
+  )
+};
+
+const FORM_LINK = "https://docs.google.com/forms/d/e/1FAIpQLSd4fGfGkbRJDminGpzx5Zgfy_UCOtECbxrgqHQnDFqE0gjG3Q/viewform?usp=publish-editor";
+
+const SERVICES_DATA = [
+  {
+    id: 'paid-ads',
+    title: 'Paid Media & Scaling',
+    icon: Icons.Ads,
+    description: 'Bespoke customer acquisition modeling targeting ultra-qualified fashion demographics. We deploy calculated capital across Meta, TikTok, and Google.',
+    deliverables: ['Predictive Spend Modeling', 'Bid Multiplier Strategies', 'Dynamic Catalog Control', 'Retargeting Architecture']
+  },
+  {
+    id: 'creative-strat',
+    title: 'Creative Strategy',
+    icon: Icons.Creative,
+    description: 'Bridging technical data with pure premium fashion layout guidelines. Dynamic creative briefs optimized specifically for hyper-conversion.',
+    deliverables: ['Weekly Production Lists', 'Hook Rate Diagnostics', 'Brand Visual Integration', 'Competitive Heat Mapping']
+  },
+  {
+    id: 'ugc-systems',
+    title: 'UGC & Content Engines',
+    icon: Icons.UGC,
+    description: 'Seamless logistics system matching your brand with high-tier creators. No tacky cell phone videos—only elite streetwear & luxury-focused content pipelines.',
+    deliverables: ['Creator Sourcing & Vet', 'Custom Script Styling', 'Direct Response Editing', 'High-Impact Trend Capture']
+  },
+  {
+    id: 'retention',
+    title: 'Email & SMS Retention',
+    icon: Icons.Retention,
+    description: 'Maximize Customer Lifetime Value with beautifully styled editorial flows. Zero-spam philosophy engineered to turn shoppers into high-end collectors.',
+    deliverables: ['High-End Design Templates', 'RFM Segmentation Models', 'Dynamic VIP Automations', 'Drop & Release Campaigns']
+  },
+  {
+    id: 'lpo',
+    title: 'Landing Page Optimization',
+    icon: Icons.Optimization,
+    description: 'Custom headless-style checkout structures designed to destroy friction. We audit, rewrite, and redesign elements to double your baseline conversion rates.',
+    deliverables: ['A/B Friction Tests', 'Editorial PDP Customization', 'Cart-to-Checkout Streamlining', 'Instant Load-Time Optimization']
+  },
+  {
+    id: 'scaling-infra',
+    title: 'Brand Scaling Infrastructure',
+    icon: Icons.Scale,
+    description: 'High-level fractional CMO strategy to optimize unit economics, margins, inventory cadence, and wholesale/retail hybrid scaling frameworks.',
+    deliverables: ['Contribution Margin Auditing', 'Cohort Retention Reports', 'Inventory Cycle Syncing', 'Enterprise Growth Roadmaps']
+  }
+];
+
+const CASE_STUDIES = [
+  {
+    id: 'aether',
+    brand: 'AETHER ARCHIVE',
+    niche: 'Avant-Garde Streetwear',
+    revenueGrowth: { initial: '$45K/mo', current: '$380K/mo', duration: '8 Months' },
+    metrics: [
+      { label: 'ROAS Peak', value: '4.8x' },
+      { label: 'CAC Reduction', value: '-38%' },
+      { label: 'Retention Lift', value: '+74%' }
+    ],
+    graphData: [20, 45, 110, 195, 270, 320, 380], // in thousands
+    months: ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6', 'Month 7'],
+    challenge: 'Inefficient advertising structure causing ad fatigue and rising CAC. The content lacked visual prestige, turning premium buyers away.',
+    solution: 'Designed custom editorial content guidelines and built a private influencer pipeline. Relaunched Meta dynamic architectures with optimized landing pages.',
+    image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: 'sonder',
+    brand: 'SONDER STUDIO',
+    niche: 'Premium Minimalist Knitwear',
+    revenueGrowth: { initial: '$80K/mo', current: '$640K/mo', duration: '12 Months' },
+    metrics: [
+      { label: 'ROAS Average', value: '3.9x' },
+      { label: 'Conversion Rate', value: '4.2%' },
+      { label: 'LTV Increase', value: '+112%' }
+    ],
+    graphData: [80, 120, 210, 330, 450, 520, 640],
+    months: ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6', 'Month 7'],
+    challenge: 'Low Customer Lifetime Value with flatlined organic reach. Relying almost solely on discount strategies which diluted the brand prestige.',
+    solution: 'Developed a tiered VIP drops system alongside dynamic email workflows. Upgraded UGC pipelines to resemble high-budget fashion editorials.',
+    image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: 'kalon',
+    brand: 'KALON COUTURE',
+    niche: 'High-End Women\'s Tailoring',
+    revenueGrowth: { initial: '$110K/mo', current: '$920K/mo', duration: '14 Months' },
+    metrics: [
+      { label: 'Scale Factor', value: '8.3x' },
+      { label: 'AOV Increase', value: '+$85' },
+      { label: 'Ad Spend Scale', value: '$180K/mo' }
+    ],
+    graphData: [110, 180, 290, 490, 680, 810, 920],
+    months: ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6', 'Month 7'],
+    challenge: 'Struggling to scale beyond regional reach. High-ticket items suffered from long sales cycles and suboptimal attribution models.',
+    solution: 'Established highly personalized editorial landing pages. Built hyper-focused lookalike modeling systems alongside personalized high-ticket attribution triggers.',
+    image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80'
+  }
+];
+
+const PROCESS_STEPS = [
+  {
+    step: '01',
+    title: 'The Blueprint Audit',
+    subtitle: 'Deep Financial & Funnel Diagnostic',
+    description: 'We tear down your current system. This includes attribution audits, contribution margin breakdowns, creative performance index, and post-purchase customer feedback processing.',
+    checklist: ['LTV to CAC cohort modeling', 'Creative fatigue thresholds', 'Ad account attribution alignment']
+  },
+  {
+    step: '02',
+    title: 'Creative Assembly',
+    subtitle: 'Bespoke Asset Formulation',
+    description: 'We orchestrate elite UGC and digital design concepts. No cookie-cutter briefs. Our team structures premium editorial style sequences engineered to convert and maintain status.',
+    checklist: ['Tailored high-fashion content briefs', 'Vetted creator activation lists', 'High-click landing page wireframes']
+  },
+  {
+    step: '03',
+    title: 'The System Launch',
+    subtitle: 'Controlled Scaling Launchpad',
+    description: 'We launch our hyper-targeted campaign system. Zero overlap, highly segmented cold pipelines, and surgical retargeting flows designed to command and defend ROAS.',
+    checklist: ['Consolidated account architectures', 'Optimized value-based lookalikes', 'Post-purchase sequence launch']
+  },
+  {
+    step: '04',
+    title: 'Data Optimization',
+    subtitle: 'Real-Time Performance Tuning',
+    description: 'We analyze creative hook-rates, hold-times, and exit points. We run fast micro-variants of the winning creative blueprints to guarantee cost-efficiency as budgets rise.',
+    checklist: ['A/B testing of highest-converting PDPs', 'UGC optimization based on attention spikes', 'Budget pacing adjustments']
+  },
+  {
+    step: '05',
+    title: 'Omnipresent Scaling',
+    subtitle: 'Dominant Brand Duplication',
+    description: 'We take the models that won on Meta and roll them systematically into TikTok, YouTube, and Google. We sync digital strategy directly with product drop schedules.',
+    checklist: ['Omnichannel creative distribution', 'Seasonal capsule launch synchronization', 'High-budget scale defenses']
+  }
+];
+
+const TIKTOK_AD_CONCEPTS = [
+  {
+    title: "The Aesthetic Showcase",
+    brand: "L'avenir",
+    hook: "Showing the silhouette drapes in motion without annoying commentary.",
+    metric: "4.1% CTR",
+    embedDesc: "Focus on texture macro-shots paired with deep ambient bass tracks."
+  },
+  {
+    title: "Unboxing Elevated",
+    brand: "Form Studio",
+    hook: "Silent luxury opening sequence highlighting high-gram weight paper and hardware.",
+    metric: "3.8x ROAS",
+    embedDesc: "Zero-voiceover visual focus on precise design tags and premium packaging."
+  },
+  {
+    title: "The Fit-Transformation",
+    brand: "Onyx Streetwear",
+    hook: "Rapid cinematic color-grading cuts highlighting custom premium drop fabrics.",
+    metric: "5.4% Hook Rate",
+    embedDesc: "Focus on streetwear styling combinations in ultra-clean studio environments."
+  }
+];
+
+export default function App() {
+  const [activeCase, setActiveCase] = useState(CASE_STUDIES[0]);
+  const [activeProcess, setActiveProcess] = useState(0);
+  const [calculatorInput, setCalculatorInput] = useState({
+    monthlySpend: 15000,
+    currentRoas: 1.8,
+    averageOrderValue: 85
+  });
+
+  const playClick = () => {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.1);
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.1);
+    } catch (e) {
+      // AudioContext failsafe
+    }
+  };
+
+  const handleCalculatorChange = (e) => {
+    const { name, value } = e.target;
+    setCalculatorInput(prev => ({
+      ...prev,
+      [name]: parseFloat(value) || 0
+    }));
+  };
+
+  const calculateGrowthImpact = () => {
+    const projectedRoas = Math.min(calculatorInput.currentRoas * 1.6, 4.5);
+    const scaleFactor = 2.2; 
+    const proposedSpend = calculatorInput.monthlySpend * scaleFactor;
+    const currentRevenue = calculatorInput.monthlySpend * calculatorInput.currentRoas;
+    const projectedRevenue = proposedSpend * projectedRoas;
+    const netGrowth = projectedRevenue - currentRevenue;
+
+    return {
+      projectedRoas: projectedRoas.toFixed(1),
+      projectedRevenue: Math.round(projectedRevenue).toLocaleString(),
+      netGrowth: Math.round(netGrowth).toLocaleString(),
+      newSpend: Math.round(proposedSpend).toLocaleString()
+    };
+  };
+
+  const growthProjection = calculateGrowthImpact();
+
+  return (
+    <div className="relative min-h-screen selection:bg-neutral-800 selection:text-white pb-10">
+      <CustomStyles />
+
+      {/* Background Ambience Lines and Glow Gradients - MATCHING SPECIFIED MATTE GRID VISUAL */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-neutral-900 rounded-full blur-[160px] opacity-40 animate-glow-slow"></div>
+        <div className="absolute top-2/3 right-1/4 w-[600px] h-[600px] bg-neutral-900 rounded-full blur-[200px] opacity-30 animate-glow-slow" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#0F0F0F_1px,transparent_1px),linear-gradient(to_bottom,#0F0F0F_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-70"></div>
+      </div>
+
+      { }
+      <header className="sticky top-0 z-50 glass-panel border-b border-neutral-900">
+        <div className="max-w-7xl mx-auto px-6 md:px-12 h-20 flex items-center justify-between">
+          <div className="flex items-center space-x-3 cursor-pointer" onClick={() => { playClick(); window.scrollTo({top:0, behavior:'smooth'}); }}>
+            <span className="text-2xl font-black tracking-widest text-white premium-text-shadow">V E L O R I X</span>
+            <span className="w-1.5 h-1.5 bg-white rounded-full"></span>
+          </div>
+
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center space-x-8 text-sm font-medium text-neutral-400">
+            <a href="#services" onClick={playClick} className="hover:text-white transition-luxury">Services</a>
+            <a href="#case-studies" onClick={playClick} className="hover:text-white transition-luxury">Case Studies</a>
+            <a href="#why-velorix" onClick={playClick} className="hover:text-white transition-luxury">Philosophy</a>
+            <a href="#process" onClick={playClick} className="hover:text-white transition-luxury">Scale Roadmap</a>
+          </nav>
+
+          <div className="flex items-center space-x-4">
+            <a 
+              href={FORM_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={playClick}
+              className="px-5 py-2.5 text-xs tracking-wider uppercase bg-white text-black font-semibold hover:bg-neutral-200 transition-luxury active:scale-95 shadow-md premium-text-shadow block"
+            >
+              Apply To Scale
+            </a>
+          </div>
+        </div>
+      </header>
+
+      { }
+      <section className="relative z-10 pt-20 pb-32 max-w-7xl mx-auto px-6 md:px-12 overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          {/* Hero Content Left */}
+          <div className="lg:col-span-7 space-y-8">
+            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-xs text-neutral-400">
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+              <span className="font-semibold uppercase tracking-widest">Now Scaling Selected Brands for Q3-Q4</span>
+            </div>
+
+            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.05] text-white premium-text-outline">
+              We Scale <br />
+              <span className="gradient-silver">Modern Apparel</span> <br />
+              Brands.
+            </h1>
+
+            <p className="text-neutral-400 text-lg md:text-xl font-light leading-relaxed max-w-xl">
+              Creative systems, retention marketing, and performance-driven growth for fashion brands ready to dominate.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
+              <a 
+                href={FORM_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={playClick}
+                className="group flex items-center justify-center space-x-3 px-8 py-4 bg-white text-black text-sm tracking-wider uppercase font-bold hover:bg-neutral-200 transition-luxury active:scale-95 premium-text-shadow"
+              >
+                <span>Book Strategy Call</span>
+                <Icons.ArrowRight className="w-4 h-4 text-black group-hover:translate-x-1 transition-transform" />
+              </a>
+              
+              <a 
+                href="#case-studies"
+                onClick={playClick}
+                className="flex items-center justify-center space-x-2 px-8 py-4 border border-neutral-800 text-sm tracking-wider uppercase font-semibold text-neutral-300 hover:text-white hover:border-neutral-500 transition-luxury"
+              >
+                <span>View Case Studies</span>
+              </a>
+            </div>
+
+            {/* Quick Hero Metric Pills */}
+            <div className="pt-8 border-t border-neutral-900 grid grid-cols-3 gap-4">
+              <div>
+                <div className="text-2xl font-bold text-white premium-text-outline">$420M+</div>
+                <div className="text-xs text-neutral-500 uppercase tracking-widest mt-1">Client Revenue Generated</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-white premium-text-outline">3.85x</div>
+                <div className="text-xs text-neutral-500 uppercase tracking-widest mt-1">Average Account ROAS</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-white premium-text-outline">+142%</div>
+                <div className="text-xs text-neutral-500 uppercase tracking-widest mt-1">Avg. Year-Over-Year Growth</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Hero Visual Card Right */}
+          <div className="lg:col-span-5 relative">
+            <div className="relative glass-panel p-6 border border-neutral-800 shadow-2xl overflow-hidden rounded-lg group">
+              
+              <div className="relative h-96 w-full overflow-hidden bg-neutral-900 rounded-md">
+                <img 
+                  src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80" 
+                  alt="Premium Luxury Fashion Apparel Model"
+                  className="w-full h-full object-cover opacity-60 mix-blend-luminosity scale-100 group-hover:scale-105 transition-transform duration-1000"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                
+                {/* Embedded Floating Dashboard */}
+                <div className="absolute bottom-6 left-6 right-6 glass-panel p-4 border border-neutral-800/40 rounded">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-xs tracking-wider uppercase text-neutral-400 font-semibold">VELORIX Live Attribution</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-mono">ACTIVE SCALING</span>
+                  </div>
+                  <div className="flex justify-between items-end">
+                    <div>
+                      <p className="text-xs text-neutral-500">Scaled Revenue (24h)</p>
+                      <h4 className="text-2xl font-bold text-white mt-0.5 premium-text-outline">$84,392</h4>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs font-bold text-emerald-400">+4.12x Peak ROAS</p>
+                      <p className="text-[10px] text-neutral-500">Compared to baseline 1.9x</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Minimal floating tech labels */}
+              <div className="absolute -top-4 -right-4 glass-panel px-4 py-2 border border-neutral-800 text-xs font-mono text-white">
+                VERIFIED BY SHOPIFY PLUS
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      { }
+      <section className="relative z-10 py-16 bg-neutral-950/90 border-y border-neutral-900 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 md:px-12 mb-10">
+          <p className="text-center text-xs tracking-[0.2em] uppercase text-neutral-500 font-semibold">
+            Partnered with high-growth apparel disruptors globally
+          </p>
+        </div>
+
+        {/* Endless elegant text scroller for fashion aesthetic */}
+        <div className="flex overflow-hidden select-none">
+          <div className="flex whitespace-nowrap space-x-16 text-3xl md:text-5xl font-extrabold tracking-widest text-neutral-800 uppercase animate-marquee">
+            <span>AETHER CO</span>
+            <span className="text-neutral-900">•</span>
+            <span>SONDER STUDIO</span>
+            <span className="text-neutral-900">•</span>
+            <span>KALON WEAR</span>
+            <span className="text-neutral-900">•</span>
+            <span>FORM CLOTHING</span>
+            <span className="text-neutral-900">•</span>
+            <span>MUSE ESSENTIALS</span>
+            <span className="text-neutral-900">•</span>
+            <span>VALE ARCHIVES</span>
+            <span className="text-neutral-900">•</span>
+          </div>
+          <div className="flex whitespace-nowrap space-x-16 text-3xl md:text-5xl font-extrabold tracking-widest text-neutral-800 uppercase animate-marquee">
+            <span>AETHER CO</span>
+            <span className="text-neutral-900">•</span>
+            <span>SONDER STUDIO</span>
+            <span className="text-neutral-900">•</span>
+            <span>KALON WEAR</span>
+            <span className="text-neutral-900">•</span>
+            <span>FORM CLOTHING</span>
+            <span className="text-neutral-900">•</span>
+            <span>MUSE ESSENTIALS</span>
+            <span className="text-neutral-900">•</span>
+            <span>VALE ARCHIVES</span>
+            <span className="text-neutral-900">•</span>
+          </div>
+        </div>
+
+        {/* Dynamic Interactive Mini Calculator Integration */}
+        <div className="max-w-4xl mx-auto px-6 mt-16 text-center">
+          <div className="glass-panel p-8 border border-neutral-900 rounded-lg text-left">
+            <h3 className="text-lg font-bold text-white uppercase tracking-wider mb-6 flex items-center justify-between premium-text-outline">
+              <span>Model Your Scaled Brand Potential</span>
+              <span className="text-xs font-mono text-neutral-500">VELORIX Analytics Engine</span>
+            </h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400 mb-2 font-semibold">Monthly Ad Spend ($)</label>
+                <input 
+                  type="number"
+                  name="monthlySpend"
+                  value={calculatorInput.monthlySpend}
+                  onChange={handleCalculatorChange}
+                  className="w-full bg-neutral-900 border border-neutral-800 px-4 py-2.5 text-white focus:outline-none focus:border-white font-mono text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400 mb-2 font-semibold">Current ROAS (x)</label>
+                <input 
+                  type="number"
+                  step="0.1"
+                  name="currentRoas"
+                  value={calculatorInput.currentRoas}
+                  onChange={handleCalculatorChange}
+                  className="w-full bg-neutral-900 border border-neutral-800 px-4 py-2.5 text-white focus:outline-none focus:border-white font-mono text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400 mb-2 font-semibold">Average Order Value ($)</label>
+                <input 
+                  type="number"
+                  name="averageOrderValue"
+                  value={calculatorInput.averageOrderValue}
+                  onChange={handleCalculatorChange}
+                  className="w-full bg-neutral-900 border border-neutral-800 px-4 py-2.5 text-white focus:outline-none focus:border-white font-mono text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="p-4 bg-neutral-900/50 border border-neutral-800 rounded grid grid-cols-1 sm:grid-cols-3 gap-4 text-center md:text-left">
+              <div>
+                <span className="text-xs text-neutral-500 block font-semibold">Proposed Spend Limit</span>
+                <span className="text-xl font-bold text-white font-mono premium-text-outline">${growthProjection.newSpend}/mo</span>
+              </div>
+              <div>
+                <span className="text-xs text-neutral-500 block font-semibold">Projected ROAS Target</span>
+                <span className="text-xl font-bold text-emerald-400 font-mono premium-text-outline">{growthProjection.projectedRoas}x</span>
+              </div>
+              <div>
+                <span className="text-xs text-neutral-500 block font-semibold">Projected Revenue Output</span>
+                <span className="text-xl font-bold text-white font-mono premium-text-outline">${growthProjection.projectedRevenue}/mo</span>
+              </div>
+            </div>
+            
+            <div className="mt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500 space-y-2 sm:space-y-0">
+              <span>*Calculated based on real performance parameters across our active apparel cohort.</span>
+              <a 
+                href={FORM_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={playClick}
+                className="text-white hover:underline uppercase font-bold tracking-widest flex items-center space-x-1 premium-text-shadow"
+              >
+                <span>Deploy This Strategy</span>
+                <Icons.ArrowRight className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {}
+      <section id="services" className="relative z-10 py-32 max-w-7xl mx-auto px-6 md:px-12">
+        <div className="text-center space-y-4 mb-20">
+          <p className="text-xs tracking-[0.3em] uppercase text-neutral-500 font-bold">Comprehensive Growth Suite</p>
+          <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-white premium-text-outline">
+            Engineered Exclusively For Apparel.
+          </h2>
+          <p className="text-neutral-400 max-w-xl mx-auto font-light">
+            We construct elite creative, acquisition, and scaling mechanics built for luxury street, performance, and ready-to-wear brands.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {SERVICES_DATA.map((service) => {
+            const Icon = service.icon;
+            return (
+              <div 
+                key={service.id}
+                className="glass-panel p-8 rounded-lg border border-neutral-900 transition-luxury glass-panel-hover flex flex-col justify-between group"
+              >
+                <div className="space-y-4">
+                  <div className="w-12 h-12 rounded bg-neutral-900 flex items-center justify-center border border-neutral-800 text-white group-hover:border-neutral-500 transition-colors">
+                    <Icon />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white tracking-wide premium-text-outline">{service.title}</h3>
+                  <p className="text-neutral-400 text-sm leading-relaxed">{service.description}</p>
+                </div>
+
+                <div className="mt-8 pt-6 border-t border-neutral-900">
+                  <span className="text-[10px] text-neutral-500 uppercase tracking-widest block mb-3 font-semibold">Key Deliverables</span>
+                  <ul className="space-y-2">
+                    {service.deliverables.map((del, index) => (
+                      <li key={index} className="flex items-center space-x-2 text-xs text-neutral-300 font-mono">
+                        <span className="w-1 h-1 bg-white rounded-full"></span>
+                        <span>{del}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {}
+      <section id="case-studies" className="relative z-10 py-32 bg-neutral-950/70 border-y border-neutral-900">
+        <div className="max-w-7xl mx-auto px-6 md:px-12">
+          
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-4">
+            <div className="space-y-4">
+              <p className="text-xs tracking-[0.3em] uppercase text-neutral-500 font-bold">Proof in the Ledger</p>
+              <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-white premium-text-outline">The Apparel Chronicles.</h2>
+            </div>
+            {/* Tab Selection */}
+            <div className="flex space-x-2 bg-neutral-900 p-1 border border-neutral-800 rounded">
+              {CASE_STUDIES.map((study) => (
+                <button
+                  key={study.id}
+                  onClick={() => { playClick(); setActiveCase(study); }}
+                  className={`px-4 py-2 text-xs uppercase tracking-wider font-semibold transition-luxury rounded ${
+                    activeCase.id === study.id 
+                    ? 'bg-white text-black premium-text-shadow' 
+                    : 'text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  {study.brand.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Active Case Study Layout */}
+          <div className="glass-panel rounded-xl border border-neutral-900 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            
+            {/* Showcase Visual Left */}
+            <div className="lg:col-span-5 relative h-96 lg:h-auto min-h-[350px] overflow-hidden bg-neutral-900 border-b lg:border-b-0 lg:border-r border-neutral-900">
+              <img 
+                src={activeCase.image} 
+                alt={activeCase.brand}
+                className="absolute inset-0 w-full h-full object-cover opacity-70 mix-blend-luminosity hover:opacity-100 transition-opacity duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+              
+              <div className="absolute bottom-8 left-8 right-8 space-y-2">
+                <span className="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs text-white uppercase tracking-wider border border-white/10">
+                  {activeCase.niche}
+                </span>
+                <h3 className="text-3xl font-black tracking-widest text-white mt-2 premium-text-outline">{activeCase.brand}</h3>
+              </div>
+            </div>
+
+            {/* Performance Analytics Data Right */}
+            <div className="lg:col-span-7 p-8 md:p-12 space-y-8 flex flex-col justify-between">
+              
+              {/* Scale Breakdown */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div className="border-b sm:border-b-0 sm:border-r border-neutral-900 pb-4 sm:pb-0">
+                  <span className="text-xs text-neutral-500 uppercase tracking-widest font-semibold">Initial Revenue</span>
+                  <p className="text-2xl font-bold text-neutral-300 font-mono mt-1 premium-text-outline">{activeCase.revenueGrowth.initial}</p>
+                </div>
+                <div className="border-b sm:border-b-0 sm:border-r border-neutral-900 pb-4 sm:pb-0">
+                  <span className="text-xs text-neutral-500 uppercase tracking-widest font-semibold">Scaled Revenue</span>
+                  <p className="text-2xl font-bold text-white font-mono mt-1 premium-text-outline">{activeCase.revenueGrowth.current}</p>
+                </div>
+                <div>
+                  <span className="text-xs text-neutral-500 uppercase tracking-widest font-semibold">Scale Period</span>
+                  <p className="text-2xl font-bold text-neutral-300 font-mono mt-1 premium-text-outline">{activeCase.revenueGrowth.duration}</p>
+                </div>
+              </div>
+
+              {/* Graphic Growth Plot (SVG Line Graph with modern design tokens) */}
+              <div className="bg-neutral-950 p-6 border border-neutral-900 rounded-lg">
+                <div className="flex justify-between items-center mb-4">
+                  <span className="text-xs tracking-wider uppercase text-neutral-400 font-semibold">Scale Trajectory Plot</span>
+                  <span className="text-xs text-neutral-500 font-mono">Monthly Scaling Curve</span>
+                </div>
+                
+                {/* SVG Polyline Dynamic Graph */}
+                <div className="h-32 w-full">
+                  <svg viewBox="0 0 500 120" className="w-full h-full" preserveAspectRatio="none">
+                    {/* Background Grids */}
+                    <line x1="0" y1="30" x2="500" y2="30" stroke="#171717" strokeDasharray="4" />
+                    <line x1="0" y1="60" x2="500" y2="60" stroke="#171717" strokeDasharray="4" />
+                    <line x1="0" y1="90" x2="500" y2="90" stroke="#171717" strokeDasharray="4" />
+                    
+                    {/* Fill Area */}
+                    <path 
+                      d={`M 0 120 L 0 ${120 - (activeCase.graphData[0] / 10)} L 83 ${120 - (activeCase.graphData[1] / 10)} L 166 ${120 - (activeCase.graphData[2] / 10)} L 249 ${120 - (activeCase.graphData[3] / 10)} L 332 ${120 - (activeCase.graphData[4] / 10)} L 415 ${120 - (activeCase.graphData[5] / 10)} L 500 ${120 - (activeCase.graphData[6] / 10)} L 500 120 Z`}
+                      fill="url(#grad-fill)" 
+                      opacity="0.15"
+                    />
+
+                    {/* Line path */}
+                    <polyline
+                      fill="none"
+                      stroke="#FFFFFF"
+                      strokeWidth="2"
+                      points={`0,${120 - (activeCase.graphData[0] / 10)} 83,${120 - (activeCase.graphData[1] / 10)} 166,${120 - (activeCase.graphData[2] / 10)} 249,${120 - (activeCase.graphData[3] / 10)} 332,${120 - (activeCase.graphData[4] / 10)} 415,${120 - (activeCase.graphData[5] / 10)} 500,${120 - (activeCase.graphData[6] / 10)}`}
+                    />
+                    
+                    {/* Interactive Points */}
+                    {activeCase.graphData.map((val, idx) => (
+                      <circle 
+                        key={idx}
+                        cx={idx * 83}
+                        cy={120 - (val / 10)}
+                        r="3"
+                        fill="#FFFFFF"
+                      />
+                    ))}
+
+                    <defs>
+                      <linearGradient id="grad-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#FFFFFF" />
+                        <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+                <div className="flex justify-between text-[10px] text-neutral-500 font-mono mt-2">
+                  {activeCase.months.map((m, i) => (
+                    <span key={i}>{m}</span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Text Narrative Analysis */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                <div>
+                  <h4 className="font-semibold text-white uppercase tracking-wider text-xs mb-2 premium-text-outline">The Challenge</h4>
+                  <p className="text-neutral-400 font-light leading-relaxed">{activeCase.challenge}</p>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-white uppercase tracking-wider text-xs mb-2 premium-text-outline">Velorix Solution</h4>
+                  <p className="text-neutral-400 font-light leading-relaxed">{activeCase.solution}</p>
+                </div>
+              </div>
+
+              {/* Key Highlight Metric Badges */}
+              <div className="pt-6 border-t border-neutral-900 flex flex-wrap gap-4">
+                {activeCase.metrics.map((metric, index) => (
+                  <div key={index} className="px-4 py-2 bg-neutral-900 border border-neutral-800 rounded">
+                    <span className="text-[10px] text-neutral-500 uppercase tracking-widest block font-semibold">{metric.label}</span>
+                    <span className="text-lg font-bold text-white font-mono premium-text-outline">{metric.value}</span>
+                  </div>
+                ))}
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {}
+      <section id="why-velorix" className="relative z-10 py-32 max-w-7xl mx-auto px-6 md:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+          
+          <div className="lg:col-span-5 space-y-8">
+            <p className="text-xs tracking-[0.3em] uppercase text-neutral-500 font-bold">The Strategic Difference</p>
+            <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight premium-text-outline">
+              We Don't Work <br />Like Generalists.
+            </h2>
+            <p className="text-neutral-400 font-light leading-relaxed">
+              Standard digital marketing agencies deploy copy-paste models built for SaaS or service industries. They do not understand garment margins, drop dynamics, and consumer cultural loyalty. Velorix lives inside the design culture.
+            </p>
+
+            <div className="space-y-4">
+              <div className="flex items-start space-x-3">
+                <div className="mt-1 flex-shrink-0">
+                  <Icons.Check />
+                </div>
+                <div>
+                  <h4 className="text-white font-semibold text-sm premium-text-outline">Strict Brand Control</h4>
+                  <p className="text-neutral-500 text-xs">We protect your image from tacky clickbait designs or discount-focused marketing models.</p>
+                </div>
+              </div>
+
+              <div className="flex items-start space-x-3">
+                <div className="mt-1 flex-shrink-0">
+                  <Icons.Check />
+                </div>
+                <div>
+                  <h4 className="text-white font-semibold text-sm premium-text-outline">Ultra-Transparent Ledger Systems</h4>
+                  <p className="text-neutral-500 text-xs">No smoke-and-mirror dashboards. You see direct-response cohort margins in real-time.</p>
+                </div>
+              </div>
+
+              <div className="flex items-start space-x-3">
+                <div className="mt-1 flex-shrink-0">
+                  <Icons.Check />
+                </div>
+                <div>
+                  <h4 className="text-white font-semibold text-sm premium-text-outline">Direct Creative Ownership</h4>
+                  <p className="text-neutral-500 text-xs">Everything our creative factory shoots or edits remains 100% proprietary to your brand.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Philosophy Grid Display */}
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="glass-panel p-8 border border-neutral-900 rounded-lg space-y-4">
+              <span className="text-2xl font-bold text-white font-mono premium-text-outline">01</span>
+              <h3 className="text-lg font-bold text-white uppercase tracking-wider premium-text-outline">Aesthetic Core</h3>
+              <p className="text-neutral-400 text-xs leading-relaxed">
+                Apparel purchases are driven completely by desire. We craft the technical ads to look like modern editorial art pieces, increasing the perceived premium value.
+              </p>
+            </div>
+
+            <div className="glass-panel p-8 border border-neutral-900 rounded-lg space-y-4">
+              <span className="text-2xl font-bold text-white font-mono premium-text-outline">02</span>
+              <h3 className="text-lg font-bold text-white uppercase tracking-wider premium-text-outline">LTV Driven</h3>
+              <p className="text-neutral-400 text-xs leading-relaxed">
+                True growth occurs when customers become repeat collectors. We model premium Retention Sequences designed to drive up multi-item purchase velocity.
+              </p>
+            </div>
+
+            <div className="glass-panel p-8 border border-neutral-900 rounded-lg space-y-4">
+              <span className="text-2xl font-bold text-white font-mono premium-text-outline">03</span>
+              <h3 className="text-lg font-bold text-white uppercase tracking-wider premium-text-outline">UGC Reimagined</h3>
+              <p className="text-neutral-400 text-xs leading-relaxed">
+                We ignore traditional messy content trends. We direct UGC styling with careful lighting setups and deliberate premium layouts tailored to luxury.
+              </p>
+            </div>
+
+            <div className="glass-panel p-8 border border-neutral-900 rounded-lg space-y-4">
+              <span className="text-2xl font-bold text-white font-mono premium-text-outline">04</span>
+              <h3 className="text-lg font-bold text-white uppercase tracking-wider premium-text-outline">Unit Economics</h3>
+              <p className="text-neutral-400 text-xs leading-relaxed">
+                We monitor your landing pages and inventory cycle limits, aligning ad pacing with supply capabilities. Avoid stockout friction or dead cash cycles.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {}
+      <section id="process" className="relative z-10 py-32 bg-neutral-950/70 border-y border-neutral-900">
+        <div className="max-w-7xl mx-auto px-6 md:px-12">
+          
+          <div className="text-center space-y-4 mb-20">
+            <p className="text-xs tracking-[0.3em] uppercase text-neutral-500 font-bold">Systematic Scaling Execution</p>
+            <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-white premium-text-outline">The Blueprint To Dominance.</h2>
+            <p className="text-neutral-400 max-w-xl mx-auto font-light">
+              We scale brands using a repeatable, five-phase structural growth calendar.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            
+            {/* Timeline Selection Left */}
+            <div className="lg:col-span-5 space-y-4">
+              {PROCESS_STEPS.map((step, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => { playClick(); setActiveProcess(idx); }}
+                  className={`w-full text-left p-6 rounded border transition-luxury flex items-center justify-between ${
+                    activeProcess === idx 
+                    ? 'bg-white text-black border-transparent premium-text-shadow' 
+                    : 'bg-neutral-900/50 text-neutral-400 border-neutral-900 hover:border-neutral-800 hover:text-white'
+                  }`}
+                >
+                  <div className="flex items-center space-x-4">
+                    <span className="font-mono text-sm font-bold opacity-60">{step.step}</span>
+                    <span className="font-bold tracking-wider uppercase text-xs sm:text-sm">{step.title}</span>
+                  </div>
+                  <Icons.ArrowRight className={`w-4 h-4 transition-transform ${activeProcess === idx ? 'translate-x-1 text-black' : 'opacity-0 text-white'}`} />
+                </button>
+              ))}
+            </div>
+
+            {/* Timeline Detailed Card Display Right */}
+            <div className="lg:col-span-7">
+              <div className="glass-panel p-8 md:p-12 rounded-lg border border-neutral-900 min-h-[350px] flex flex-col justify-between">
+                
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs uppercase tracking-[0.25em] text-neutral-500 font-bold font-mono">PHASE {PROCESS_STEPS[activeProcess].step}</span>
+                    <span className="text-xs bg-white/10 text-white px-3 py-1 font-semibold uppercase tracking-widest">Active Roadmap Step</span>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h3 className="text-2xl md:text-3xl font-bold text-white premium-text-outline">{PROCESS_STEPS[activeProcess].title}</h3>
+                    <h5 className="text-sm font-medium text-neutral-400 font-mono">{PROCESS_STEPS[activeProcess].subtitle}</h5>
+                  </div>
+
+                  <p className="text-neutral-400 leading-relaxed font-light text-sm md:text-base">
+                    {PROCESS_STEPS[activeProcess].description}
+                  </p>
+                </div>
+
+                <div className="pt-8 border-t border-neutral-900">
+                  <span className="text-[10px] text-neutral-500 uppercase tracking-widest block mb-4 font-semibold">Milestones Met In Phase:</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {PROCESS_STEPS[activeProcess].checklist.map((item, index) => (
+                      <div key={index} className="flex items-center space-x-2 text-xs text-neutral-300">
+                        <Icons.Check />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      {/* Social / TikTok Ad Breakdown Section */}
+      <section className="relative z-10 py-32 max-w-7xl mx-auto px-6 md:px-12">
+        <div className="text-center space-y-4 mb-20">
+          <p className="text-xs tracking-[0.3em] uppercase text-neutral-500 font-bold">The Creative Pipeline</p>
+          <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-white premium-text-outline">TikTok & UGC Architecture.</h2>
+          <p className="text-neutral-400 max-w-xl mx-auto font-light">
+            Anatomy of the high-converting content formats built specifically to match luxury standards.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {TIKTOK_AD_CONCEPTS.map((concept, index) => (
+            <div key={index} className="glass-panel p-6 border border-neutral-900 rounded-lg flex flex-col justify-between group">
+              <div className="space-y-4">
+                <div className="flex justify-between items-center text-xs font-mono">
+                  <span className="text-neutral-500">{concept.brand}</span>
+                  <span className="text-emerald-400 font-bold px-2 py-0.5 bg-emerald-500/10 rounded">{concept.metric}</span>
+                </div>
+                <h4 className="text-lg font-bold text-white premium-text-outline">{concept.title}</h4>
+                <p className="text-xs text-neutral-400 leading-relaxed">
+                  <strong className="text-white block mb-1">Concept Hook:</strong>
+                  "{concept.hook}"
+                </p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-neutral-900 text-[11px] text-neutral-500 font-mono">
+                {concept.embedDesc}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {}
+      {/* Final CTA Section */}
+      <section className="relative z-10 py-32 bg-neutral-950 border-t border-neutral-900 overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-neutral-900 blur-[150px] opacity-40 rounded-full"></div>
+
+        <div className="relative z-10 max-w-5xl mx-auto px-6 text-center space-y-10">
+          <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-xs text-neutral-400">
+            <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+            <span className="font-semibold uppercase tracking-widest">EXCLUSIVE QUOTA: 2 SLOTS OPEN FOR PARTNERS</span>
+          </div>
+
+          <h2 className="text-4xl md:text-6xl font-black tracking-tight text-white leading-[1.1] max-w-4xl mx-auto premium-text-outline">
+            Your Brand Deserves <br />
+            More Than Generic Marketing.
+          </h2>
+
+          <p className="text-neutral-400 text-lg md:text-xl font-light max-w-2xl mx-auto leading-relaxed">
+            Stop losing profit margins to basic marketing tactics. Apply today to secure a curated audit detailing your path to hyper-scaling.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
+            <a 
+              href={FORM_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={playClick}
+              className="px-10 py-5 bg-white text-black text-xs tracking-widest uppercase font-extrabold hover:bg-neutral-200 transition-luxury shadow-xl active:scale-95 premium-text-shadow block"
+            >
+              Apply To Scale Your Brand
+            </a>
+            <a 
+              href="#why-velorix" 
+              className="px-10 py-5 border border-neutral-800 text-xs tracking-widest uppercase font-semibold text-neutral-300 hover:text-white hover:border-neutral-500 transition-luxury"
+            >
+              The Philosophy
+            </a>
+          </div>
+
+          <div className="pt-12 border-t border-neutral-900 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl mx-auto text-left">
+            <div className="flex items-start space-x-3">
+              <Icons.Check />
+              <div>
+                <h5 className="text-white font-bold text-xs uppercase tracking-wider premium-text-outline">No Long-Term Bind</h5>
+                <p className="text-[11px] text-neutral-500">We align our growth fee model with pure contribution margins.</p>
+              </div>
+            </div>
+            <div className="flex items-start space-x-3">
+              <Icons.Check />
+              <div>
+                <h5 className="text-white font-bold text-xs uppercase tracking-wider premium-text-outline">Custom Team Access</h5>
+                <p className="text-[11px] text-neutral-500">Dedicated Creative Director and Elite Account Architects.</p>
+              </div>
+            </div>
+            <div className="flex items-start space-x-3">
+              <Icons.Check />
+              <div>
+                <h5 className="text-white font-bold text-xs uppercase tracking-wider premium-text-outline">Scale Guarantees</h5>
+                <p className="text-[11px] text-neutral-500">Structured checkpoints with custom risk mitigation.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Elegant Footer */}
+      <footer className="relative z-10 border-t border-neutral-900 pt-20 pb-12 max-w-7xl mx-auto px-6 md:px-12">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+          
+          <div className="space-y-4">
+            <div className="flex items-center space-x-2">
+              <span className="text-xl font-black tracking-widest text-white premium-text-outline">VELORIX</span>
+              <span className="w-1.5 h-1.5 bg-white rounded-full"></span>
+            </div>
+            <p className="text-xs text-neutral-500 font-light leading-relaxed">
+              Bespoke digital architecture & high-yield scaling infrastructure for the next generation of premium apparel brands.
+            </p>
+          </div>
+
+          <div>
+            <h5 className="text-xs uppercase tracking-widest text-white font-bold mb-4 premium-text-outline">Core Systems</h5>
+            <ul className="space-y-2 text-xs text-neutral-500">
+              <li><a href="#services" className="hover:text-white transition-colors">Paid Ads Portfolio</a></li>
+              <li><a href="#services" className="hover:text-white transition-colors">Direct-Response Creative</a></li>
+              <li><a href="#services" className="hover:text-white transition-colors">Email & SMS Lifecycle</a></li>
+              <li><a href="#services" className="hover:text-white transition-colors">Landing Page Engineering</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h5 className="text-xs uppercase tracking-widest text-white font-bold mb-4 premium-text-outline">Case Archives</h5>
+            <ul className="space-y-2 text-xs text-neutral-500">
+              <li><a href="#case-studies" className="hover:text-white transition-colors">Aether Streetwear</a></li>
+              <li><a href="#case-studies" className="hover:text-white transition-colors">Sonder Knitwear</a></li>
+              <li><a href="#case-studies" className="hover:text-white transition-colors">Kalon Luxury tailoring</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h5 className="text-xs uppercase tracking-widest text-white font-bold mb-4 premium-text-outline">Operational Status</h5>
+            <p className="text-xs text-neutral-500 leading-relaxed">
+              Accepting selected premium brands. Let's schedule a contribution margin roadmap audit.
+            </p>
+            <div className="mt-4">
+              <span className="inline-flex items-center space-x-2 px-3 py-1 bg-neutral-900 border border-neutral-800 text-[10px] text-white">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>Audit Engine Operational</span>
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+        <div className="pt-8 border-t border-neutral-900 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-600 space-y-4 sm:space-y-0">
+          <div>
+            &copy; {new Date().getFullYear()} VELORIX &bull; All Rights Reserved. Created for luxury disruptors.
+          </div>
+          <div className="flex space-x-6">
+            <a href="#" className="hover:text-white transition-colors">Privacy Charter</a>
+            <a href="#" className="hover:text-white transition-colors">Terms of Alignment</a>
+            <a href="#" className="hover:text-white transition-colors">Security Systems</a>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  );
+}
